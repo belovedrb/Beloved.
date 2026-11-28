@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+  <title>Um convite para a branquela 🎷</title>
+  <style>
+    :root {
+      --ink: #f7f0df;
+      --gold: #f3c84b;
+      --blue: #7ea4c9;
+      --night: #101522;
+      --panel: #1b2434;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(126,164,201,.18), transparent 34%),
+        radial-gradient(ellipse at 85% 85%, rgba(243,200,75,.12), transparent 35%),
+        var(--night);
+    }
+
+    .card {
+      width: min(100%, 560px);
+      padding: clamp(22px, 5vw, 42px);
+      text-align: center;
+      border: 1px solid rgba(243,200,75,.38);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(34,45,63,.97), rgba(20,27,41,.98));
+      box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.05);
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font: 700 11px/1.4 Arial, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    .art {
+      width: min(68%, 260px);
+      height: 190px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.22));
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(27px, 6vw, 39px);
+      line-height: 1.15;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 0 auto 25px;
+      max-width: 390px;
+      color: #c5cedb;
+      font: 14px/1.6 Arial, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      isolation: isolate;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      min-height: 50px;
+      padding: 13px 28px;
+      font: 700 15px Arial, sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform .28s ease, background .2s ease, box-shadow .2s ease;
+      white-space: nowrap;
+    }
+
+    .yes {
+      position: relative;
+      z-index: 3;
+      color: #172033;
+      background: var(--gold);
+      box-shadow: 0 7px 22px rgba(243,200,75,.24);
+      transform: scale(var(--yes-scale, 1));
+    }
+
+    .yes:hover { background: #ffda69; }
+
+    .no {
+      position: absolute;
+      left: calc(50% + 68px);
+      top: 50%;
+      z-index: 2;
+      color: #e7eaf0;
+      background: #465166;
+      transform: translate(-50%, -50%);
+    }
+
+    .hint {
+      min-height: 22px;
+      margin: 6px 0 0;
+      color: #aab8ca;
+      font: italic 13px Arial, sans-serif;
+    }
+
+    .footer {
+      margin: 20px 0 0;
+      color: #8391a5;
+      font: 10px Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .success h1 { color: var(--gold); }
+    .success .subtitle { font-size: 16px; }
+    .success .art { height: 210px; }
+
+    @media (max-width: 420px) {
+      .card { padding: 22px 17px; }
+      .art { height: 165px; }
+      .stage { min-height: 125px; }
+      button { padding: 12px 22px; }
+      .no { left: calc(50% + 65px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <p class="eyebrow">um convite especial</p>
+    <img class="art" src="snoopy-jazz.jpeg" alt="Snoopy tocando saxofone">
+    <h1>E aí, branquela, jazz/blues&amp;você hoje, vamos?</h1>
+    <p class="subtitle">Uma noite de música boa parece ainda melhor na sua companhia. 🎷</p>
+
+    <div class="stage" id="stage">
+      <button class="yes" id="yes" type="button">SIM! 💛</button>
+      <button class="no" id="no" type="button">Não</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <p class="footer">jazz · blues · você</p>
+  </main>
+
+  <script>
+    const card = document.getElementById('card');
+    const stage = document.getElementById('stage');
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+    const hint = document.getElementById('hint');
+
+    let attempts = 0;
+    let scale = 1;
+    const messages = [
+      'Tem certeza?',
+      'Por favor, branquela…',
+      'Pensa com carinho'
+    ];
+
+    function growYes() {
+      attempts += 1;
+      scale = Math.min(scale + 0.32, 5.2);
+      yes.style.setProperty('--yes-scale', scale);
+      no.textContent = messages[(attempts - 1) % messages.length];
+      hint.textContent = messages[(attempts - 1) % messages.length];
+      dodgeNo();
+    }
+
+    function dodgeNo() {
+      const stageRect = stage.getBoundingClientRect();
+      const noRect = no.getBoundingClientRect();
+      const padding = 5;
+      const maxX = Math.max(padding, stageRect.width - noRect.width - padding);
+      const maxY = Math.max(padding, stageRect.height - noRect.height - padding);
+      const x = padding + Math.random() * (maxX - padding);
+      const y = padding + Math.random() * (maxY - padding);
+      no.style.left = x + 'px';
+      no.style.top = y + 'px';
+      no.style.transform = 'none';
+    }
+
+    // Em computadores, o botão escapa quando o cursor se aproxima.
+    no.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') growYes();
+    });
+
+    // Em telas sensíveis ao toque, cada tentativa conta imediatamente.
+    no.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      growYes();
+    });
+
+    no.addEventListener('click', (event) => {
+      event.preventDefault();
+      // Fallback para navegadores que não disparam pointerdown.
+      if (!('PointerEvent' in window)) growYes();
+    });
+
+    yes.addEventListener('click', () => {
+      card.classList.add('success');
+      card.innerHTML = `
+        <p class="eyebrow">convite aceito</p>
+        <img class="art" src="snoopy-jazz.jpeg" alt="Snoopy tocando saxofone">
+        <h1>EU SABIA, BRANQUELA!!! 💛</h1>
+        <p class="subtitle">Então está combinado: jazz, blues e você. Até mais tarde! 🎷</p>
+        <p class="footer">a melhor parte da noite vai ser a companhia</p>
+      `;
+    });
+
+    window.addEventListener('resize', () => {
+      no.style.left = 'calc(50% + 68px)';
+      no.style.top = '50%';
+      no.style.transform = 'translate(-50%, -50%)';
+    });
+  </script>
+</body>
+</html>
